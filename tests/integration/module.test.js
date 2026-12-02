@@ -379,10 +379,11 @@ describe('create-wdk-module', () => {
       expect(security).toContain('`wdk-protocol-swap-jupiter-solana`')
     })
 
-    test('should keep the github actions expression for the npm token in the publish workflow', async () => {
+    test('should publish with npm trusted publishing instead of a token', async () => {
       const workflow = await readGeneratedFile('.github/workflows/publish.yml')
 
-      expect(workflow).toContain('NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}')
+      expect(workflow).toContain('id-token: write')
+      expect(workflow).not.toContain('NODE_AUTH_TOKEN')
     })
   })
 
