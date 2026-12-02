@@ -4,6 +4,9 @@ on:
   release:
     types: [published]
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -30,21 +33,21 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     environment: npm-publish
+    permissions:
+      contents: read
+      id-token: write
 
     steps:
       - uses: actions/checkout@v3
 
-      - name: Set up Node 22.22.0
+      - name: Set up Node 24
         uses: actions/setup-node@v4
         with:
-          node-version: '22.22.0'
-          cache: {{ PACKAGE_MANAGER }}
+          node-version: '24'
           registry-url: 'https://registry.npmjs.org'
 
       - name: Install dependencies
         run: npm clean-install
 
       - name: Publish to npm
-        run: npm publish
-        env:
-          NODE_AUTH_TOKEN: $\{{ secrets.NPM_TOKEN }}
+        run: npm publish --tag latest

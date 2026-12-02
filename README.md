@@ -166,6 +166,10 @@ wdk-protocol-swap-jupiter-solana/
 ├── ...
 ```
 
+## Publishing Generated Modules
+
+Generated modules publish to npm from `.github/workflows/publish.yml` when you publish a GitHub release. The workflow uses [npm trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC) instead of an `NPM_TOKEN` secret, so there is no long-lived token to store or rotate. Each generated `README.md` has a **Publishing** section with the one-time setup: add a `repository` field to `package.json`, publish the first version by hand, then add a trusted publisher on npmjs.com just before the next release.
+
 ## Development
 
 ```bash
