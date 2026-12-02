@@ -76,6 +76,14 @@ npm run lint
 
 The type declarations in `types/` are maintained by hand. Update them whenever the public API in `src/` changes, and check them with the `wdk-review-dts` skill from [wdk-agent-skills](https://github.com/tetherto/wdk-agent-skills) (`npx skills add tetherto/wdk-agent-skills`).
 
+## Publishing
+
+Publishing a GitHub release runs `.github/workflows/publish.yml`, which publishes to npm with [trusted publishing](https://docs.npmjs.com/trusted-publishers), so no npm token is needed. One-time setup:
+
+1. Add a `repository` field to `package.json` that matches the GitHub repository.
+2. Publish the first version by hand: `npm publish --access public --tag latest`.
+3. On npmjs.com, add a GitHub Actions trusted publisher to the package with workflow `publish.yml`, environment `npm-publish` and `npm publish` allowed. Publish a release within 2 days, or the trusted publisher expires.
+
 ## License
 
 Apache-2.0
