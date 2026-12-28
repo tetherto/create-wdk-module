@@ -1,3 +1,5 @@
+import path from 'path'
+
 import { jest } from '@jest/globals'
 
 const mockFs = {
@@ -35,11 +37,7 @@ function createDirent (name, isDir) {
 }
 
 function setupTemplateFs () {
-  mockFs.pathExists
-    .mockResolvedValueOnce(false)
-    .mockResolvedValueOnce(true)
-    .mockResolvedValueOnce(true)
-    .mockResolvedValueOnce(true)
+  mockFs.pathExists.mockResolvedValue(false)
   mockFs.readdir.mockResolvedValue([createDirent('index.js', false)])
   mockFs.readFile.mockResolvedValue('{{MODULE_NAME}}')
 }
@@ -67,6 +65,22 @@ describe('createWdkModule', () => {
     expect(mockFs.ensureDir).toHaveBeenCalled()
     expect(mockFs.writeFile).toHaveBeenCalled()
     expect(mockOraInstance.succeed).toHaveBeenCalledWith('Template files copied')
+  })
+
+  test('should exit without writing anything if the target directory already exists', async () => {
+    const mockConsoleError = jest.spyOn(console, 'error').mockImplementation(() => {})
+    setupTemplateFs()
+    mockFs.pathExists.mockResolvedValue(true)
+
+    await expect(createWdkModule({ ...WALLET_OPTIONS, git: true })).rejects.toThrow('process.exit(1)')
+
+    expect(mockFs.pathExists).toHaveBeenCalledWith(path.resolve('wdk-wallet-stellar'))
+    expect(mockConsoleError).toHaveBeenCalledWith(expect.stringContaining('wdk-wallet-stellar already exists'))
+    expect(mockFs.ensureDir).not.toHaveBeenCalled()
+    expect(mockFs.writeFile).not.toHaveBeenCalled()
+    expect(mockExecSync).not.toHaveBeenCalled()
+
+    mockConsoleError.mockRestore()
   })
 
   test('should generate correct template context with placeholder values', async () => {
