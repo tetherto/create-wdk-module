@@ -17,6 +17,7 @@
 import path from 'path'
 import { fileURLToPath } from 'url'
 
+import fs from 'fs-extra'
 import ora from 'ora'
 import pc from 'picocolors'
 import { compileTemplate } from './compile-template.js'
@@ -198,6 +199,11 @@ export async function createWdkModule (options) {
   const moduleName = scope ? packageName.split('/')[1] : packageName
 
   const targetDir = path.resolve(process.cwd(), moduleName)
+
+  if (await fs.pathExists(targetDir)) {
+    console.error(pc.red(`Directory ${moduleName} already exists. Choose a different name, or move or delete it first.`))
+    process.exit(1)
+  }
 
   const context = {
     PACKAGE_NAME: packageName,
